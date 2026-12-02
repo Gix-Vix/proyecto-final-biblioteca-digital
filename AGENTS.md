@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Atenea app rules
+- All app data (books, loans, history, favorites) lives in localStorage via src/context/LibraryContext.tsx; read only in useEffect to avoid SSR hydration issues. Why: assignment requires 100% frontend.
+- Pure loan logic lives in src/context/library.ts and is tested in src/test/library.test.ts.
+- TanStack Router stands in for React Router DOM (template constraint); vercel.json keeps SPA rewrites as the assignment demands.

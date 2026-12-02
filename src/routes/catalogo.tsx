@@ -1,0 +1,63 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { Search } from "lucide-react";
+import { useLibrary } from "@/context/LibraryContext";
+import { BookCard } from "@/components/BookCard";
+import { CATEGORIAS } from "@/data/books";
+import { cn } from "@/lib/utils";
+
+interface CatSearch { q?: string; categoria?: string; estado?: string }
+
+export const Route = createFileRoute("/catalogo")({
+  validateSearch: (s: Record<string, unknown>): CatSearch => {
+    const out: CatSearch = {};
+    if (typeof s["q"] === "string" && s["q"]) out.q = s["q"];
+    if (typeof s["categoria"] === "string") out.categoria = s["categoria"];
+    if (typeof s["estado"] === "string") out.estado = s["estado"];
+    return out;
+  },
+  head: () => ({ meta: [{ title: "Catálogo · Atenea – Biblioteca Digital" }, { name: "description", content: "Busca y filtra los libros del catálogo de Atenea." }] }),
+  component: Catalogo,
+});
+
+function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: string }) {
+  return (
+    <button onClick={onClick} aria-pressed={active} className={cn("rounded-full border px-3 py-1.5 text-sm transition-colors", active ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:border-accent")}>
+      {children}
+    </button>
+  );
+}
+
+function Catalogo() {
+  const { books } = useLibrary();
+  const { q = "", categoria = "Todas", estado = "Todos" } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const set = (patch: Partial<CatSearch>) => void navigate({ to: ".", search: (prev) => ({ ...prev, ...patch }), replace: true });
+  const term = q.toLowerCase();
+  const list = books.filter(
+    (b) =>
+      (!term || b.titulo.toLowerCase().includes(term) || b.autor.toLowerCase().includes(term) || b.isbn.replace(/-/g, "").includes(term.replace(/-/g, ""))) &&
+      (categoria === "Todas" || b.categoria === categoria) &&
+      (estado === "Todos" || (estado === "Disponibles" ? b.disponible : !b.disponible)),
+  );
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-10">
+      <h1 className="text-3xl font-semibold">Catálogo</h1>
+      <div className="relative mt-6">
+        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <input value={q} onChange={(e) => set({ q: e.target.value })} placeholder="Buscar por título, autor o ISBN…" aria-label="Buscar en el catálogo" className="h-12 w-full rounded-lg border bg-card pl-10 pr-3 outline-hidden focus:border-accent" />
+      </div>
+      <div className="mt-4 flex flex-wrap gap-2">
+        {["Todas", ...CATEGORIAS].map((c) => <Chip key={c} active={categoria === c} onClick={() => set({ categoria: c })}>{c}</Chip>)}
+      </div>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {["Todos", "Disponibles", "Prestados"].map((e) => <Chip key={e} active={estado === e} onClick={() => set({ estado: e })}>{e}</Chip>)}
+      </div>
+      <p className="mt-6 text-sm text-muted-foreground">{list.length} resultado(s)</p>
+      {list.length === 0 ? (
+        <p className="mt-10 rounded-xl border bg-card p-10 text-center text-muted-foreground">No se encontraron libros con esos criterios.</p>
+      ) : (
+        <div className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">{list.map((b) => <BookCard key={b.id} book={b} />)}</div>
+      )}
+    </div>
+  );
+}
