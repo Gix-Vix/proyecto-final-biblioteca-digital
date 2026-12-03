@@ -52,3 +52,14 @@ proyecto-final-biblioteca-digital/
 ├── vercel.json               # Reglas de redirección SPA para Vercel
 ├── package.json              # Dependencias y scripts de Vite
 └── README.md                 # Documentación técnica del proyecto
+
+## 9. Instrucciones para instalar y ejecutar en local
+
+1. Clonar el repositorio:
+   ```bash
+   git clone https://github.com/Gix-Vix/proyecto-final-biblioteca-digital.git
+
+
+## 10. Capturas y enlaces de evidencia
+* **Repositorio público en GitHub:** https://github.com/Gix-Vix/proyecto-final-biblioteca-digital.git
+* **Aplicación desplegada en Vercel:** https://proyecto-final-biblioteca-digital.vercel.app/
